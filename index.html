@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SnapGram</title>
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#737373;--line:#e6e6e6;--acc:#e1306c;--acc2:#833ab4}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0b0c;--fg:#f2f2f2;--mut:#9a9a9a;--line:#26262a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+#app{max-width:520px;margin:0 auto;padding-bottom:70px}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px;z-index:5;display:flex;justify-content:space-between;align-items:center}
+header b{font-weight:800;font-size:22px;background:linear-gradient(45deg,var(--acc2),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:var(--bg);border-top:1px solid var(--line);padding:8px 0;z-index:6}
+nav button{background:none;border:0;color:var(--fg);font-size:24px;padding:4px 22px;cursor:pointer}
+nav button.on{color:var(--acc)}
+.post{border-bottom:1px solid var(--line);padding-bottom:10px}
+.ph{display:flex;align-items:center;gap:10px;padding:10px 14px;font-weight:600;cursor:pointer}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(45deg,var(--acc2),var(--acc));object-fit:cover;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex:none}
+.av.big{width:84px;height:84px;font-size:32px}
+.media{width:100%;max-height:640px;object-fit:cover;background:#000;display:block}
+.acts{display:flex;gap:16px;padding:8px 14px 2px;font-size:24px}
+.acts button,.lnk{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0}
+.acts .liked{color:var(--acc)}
+.pad{padding:2px 14px}.mut{color:var(--mut)}.sm{font-size:13px}.cm{padding:1px 14px}
+.cin{display:flex;gap:8px;padding:6px 14px}
+input,textarea{width:100%;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font:inherit;font-weight:700;display:block;text-align:center}
+.btn.sec{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn:disabled{opacity:.6}
+.form{padding:20px 16px;display:flex;flex-direction:column;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.grid div{aspect-ratio:1;background:#000;position:relative;cursor:pointer}
+.grid img,.grid video{width:100%;height:100%;object-fit:cover}
+.prof{display:flex;gap:18px;align-items:center;padding:16px}
+.center{text-align:center;padding:50px 20px}
+#prev img,#prev video{max-width:100%;max-height:300px;border-radius:10px}
+.err{color:#d33;font-size:13px}
+nav button{position:relative}
+.badge{background:var(--acc);color:#fff;border-radius:10px;font-size:11px;font-weight:700;padding:1px 6px;min-width:18px;text-align:center}
+nav .badge{position:absolute;top:-2px;right:10px}
+.chathead{position:sticky;top:50px;background:var(--bg);display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);z-index:4}
+.msgs{height:calc(100vh - 250px);height:calc(100dvh - 250px);overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.bub{max-width:78%;padding:8px 12px;border-radius:18px;background:var(--line);align-self:flex-start;word-wrap:break-word;white-space:pre-wrap}
+.bub.me{align-self:flex-end;background:linear-gradient(45deg,var(--acc2),var(--acc));color:#fff}
+.bub .t{font-size:10px;opacity:.65;margin-top:2px}
+.chatin{display:flex;gap:8px;padding:8px 14px}
+#call{position:fixed;inset:0;z-index:50;background:linear-gradient(160deg,#1a1033,#3a1250 60%,#6a1b4d);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:90px 20px 70px;text-align:center}
+.cwho{display:flex;flex-direction:column;align-items:center;gap:10px}.cwho h2{margin:6px 0 0}
+.cbtns{display:flex;gap:44px;min-height:68px}
+.cb{width:68px;height:68px;border-radius:50%;border:0;font-size:28px;color:#fff;cursor:pointer;background:rgba(255,255,255,.2)}
+.cb.dec{background:#e53935}.cb.acc{background:#2ecc71}.cb.on{background:#fff;color:#222}
+.cb.sm2{width:42px;height:42px;font-size:18px;background:#2ecc71}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);padding:10px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on{color:var(--fg);border-bottom-color:var(--acc)}
+.stats{display:flex;gap:16px;margin:4px 0}.stats b{color:var(--fg)}
+.tag{font-size:11px;background:var(--line);border-radius:6px;padding:1px 6px;font-weight:600;margin-left:6px;color:var(--mut);vertical-align:middle}
+#splash{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease;cursor:pointer}
+#splash.out{opacity:0;pointer-events:none}
+#splash svg{width:min(78vw,380px);height:auto;overflow:visible;animation:sp-glow 2.4s ease-in-out 1.2s infinite alternate}
+#splash .ph-line{stroke-dasharray:1;stroke-dashoffset:1;animation:sp-draw 1.3s cubic-bezier(.6,.1,.2,1) .2s forwards}
+#splash .lens{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:sp-pop .5s cubic-bezier(.3,1.6,.5,1) 1.1s forwards}
+#splash .dot{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:sp-pop .4s cubic-bezier(.3,1.6,.5,1) 1.3s forwards}
+#splash .brand{opacity:0;transform:translateY(14px);animation:sp-rise .8s ease-out 1.4s forwards}
+#splash .by{opacity:0;animation:sp-fade .8s ease-out 2s forwards}
+@keyframes sp-draw{to{stroke-dashoffset:0}}
+@keyframes sp-pop{to{transform:scale(1)}}
+@keyframes sp-rise{to{opacity:1;transform:none}}
+@keyframes sp-fade{to{opacity:1}}
+@keyframes sp-glow{from{filter:drop-shadow(0 0 6px rgba(255,0,190,.35))}to{filter:drop-shadow(0 0 20px rgba(255,0,190,.8))}}
+@media (prefers-reduced-motion:reduce){#splash *,#splash svg{animation:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important}}
+#sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+.sh{background:var(--bg);width:100%;max-width:520px;max-height:78vh;border-radius:18px 18px 0 0;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.shh{display:flex;justify-content:space-between;align-items:center}
+#sl{overflow-y:auto;flex:1;min-height:120px}
+.shb{display:flex;gap:8px}.shb .btn{flex:1}
+.scard{display:flex;gap:8px;background:rgba(0,0,0,.2);border-radius:12px;overflow:hidden;margin-bottom:4px;cursor:pointer;align-items:center;min-width:180px}
+.scard img,.scard video{width:56px;height:56px;object-fit:cover;flex:none;background:#000}
+.scard .sc-b{padding:4px 8px 4px 0;font-size:13px;min-width:0;overflow:hidden}
+</style></head><body>
+<div id="splash" aria-label="SnapGram by RebOps"><svg viewBox="0 0 300 380" role="img">
+<defs>
+<linearGradient id="gp" x1="0.1" y1="1" x2="0.9" y2="0"><stop offset="0" stop-color="#ffe600"/><stop offset=".25" stop-color="#ff8a1a"/><stop offset=".5" stop-color="#ff12b4"/><stop offset=".78" stop-color="#d000ff"/><stop offset="1" stop-color="#7a2cff"/></linearGradient>
+<linearGradient id="gt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb800"/><stop offset=".25" stop-color="#ff7a30"/><stop offset=".55" stop-color="#ff12b4"/><stop offset=".8" stop-color="#d000ff"/><stop offset="1" stop-color="#8a3dff"/></linearGradient>
+</defs>
+<rect class="ph-line" pathLength="1" x="85" y="20" width="130" height="189" rx="34" fill="none" stroke="url(#gp)" stroke-width="10"/>
+<circle class="lens" cx="114" cy="51" r="12" fill="none" stroke="#f010d0" stroke-width="3.5"/>
+<circle class="dot" cx="139" cy="51" r="4.5" fill="#d000ff"/>
+<text class="brand" x="150" y="288" text-anchor="middle" font-family="-apple-system,system-ui,'Segoe UI',Roboto,sans-serif" font-size="55" font-weight="700" fill="url(#gt)">SnapGram</text>
+<g class="by"><line x1="38" y1="331" x2="86" y2="331" stroke="#bdbdbd" stroke-width="1.4"/><line x1="214" y1="331" x2="262" y2="331" stroke="#bdbdbd" stroke-width="1.4"/>
+<text x="150" y="337" text-anchor="middle" font-family="-apple-system,system-ui,'Segoe UI',Roboto,sans-serif" font-size="17" letter-spacing="1.5" fill="#d2d2d2">By RebOps</text></g>
+</svg></div>
+<div id="app"><header><div style="display:flex;align-items:center;gap:8px"><button class="lnk" id="ph" data-a="calls" title="Voice calls" hidden><svg width="26" height="26" viewBox="0 0 24 24" style="display:block" fill="none" stroke="url(#phg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="phg" gradientUnits="userSpaceOnUse" x1="2" y1="22" x2="22" y2="2"><stop offset="0" style="stop-color:var(--acc2)"/><stop offset="1" style="stop-color:var(--acc)"/></linearGradient></defs><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><b>SnapGram</b></div><button class="lnk mut" id="lo" data-a="logout" hidden>Log out</button></header><main id="main"><div class="center mut">Loading…</div></main></div>
+<nav id="nav" hidden><button data-a="feed" title="Home">⌂</button><button data-a="search" title="Search">⌕</button><button data-a="new" title="New post">＋</button><button data-a="inbox" title="Messages">✉<span class="badge" id="nb" hidden></span></button><button data-a="me" title="Profile">☻</button></nav>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=null,token=localStorage.getItem('sg_token'),view='feed',vu=null,mode='login',openC={},pend=null,chatWith=null,feedMode='all',peopleOf=null,peopleKind='followers',poll=null,inbox=[],sq='',lastSig='',pvId=null,shareId=null,sentTo=new Set();
+async function api(method,path,body,headers={}){
+  const h={...headers};if(token)h.Authorization='Bearer '+token;
+  let b=body;if(body&&!(body instanceof Blob)){b=JSON.stringify(body);h['Content-Type']='application/json'}
+  const r=await fetch('/api'+path,{method,headers:h,body:b}),d=await r.json().catch(()=>({}));
+  if(r.status===401&&token&&path!=='/login'){token=null;S=null;localStorage.removeItem('sg_token');render()}
+  if(!r.ok)throw new Error(d.error||'Request failed');return d}
+const U='/uploads/',P=u=>S.users[u]||{};
+const av=(u,c='')=>{const a=P(u).avatar;return a?`<img class="av ${c}" src="${U+a}" alt="">`:`<span class="av ${c}">${esc(u[0].toUpperCase())}</span>`};
+const ago=t=>{const s=(Date.now()-t)/1e3;return s<60?'just now':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':Math.floor(s/86400)+'d'};
+const media=p=>p.type==='video'?`<video class="media" src="${U+p.file}" controls playsinline preload="metadata"></video>`:`<img class="media" src="${U+p.file}" loading="lazy" alt="">`;
+async function refresh(keep){const y=scrollY;S=await api('GET','/state');render();if(keep)scrollTo(0,y);pollInbox()}
+function render(){
+  const m=$('#main');$('#nav').hidden=$('#lo').hidden=$('#ph').hidden=!S;if((view!=='chat'||!S)&&poll){clearInterval(poll);poll=null}
+  if(!S)return authView(m);
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.a===(view==='profile'&&vu===S.me||view==='edit'?'me':view==='chat'?'inbox':view)));
+  if(view==='post')return postView(m);if(view==='people')return peopleView(m);if(view==='calls')return callsView(m);if(view==='search')return searchView(m);if(view==='inbox')return inboxView(m);if(view==='chat')return chatView(m);if(view==='new')return newView(m);if(view==='edit')return editView(m);if(view==='profile')return profView(m);
+  const fl=feedMode==='following'?S.posts.filter(p=>p.user===S.me||iFollow(p.user)):S.posts;
+  m.innerHTML=`<div class="tabs"><button data-a="fm" data-k="all" class="${feedMode==='all'?'on':''}">Everyone</button><button data-a="fm" data-k="following" class="${feedMode==='following'?'on':''}">Following</button></div>`+(fl.length?fl.map(postHTML).join(''):`<div class="center mut">${feedMode==='following'?'Nothing here yet. Follow people from Search to see their posts.':'No posts yet. Tap ＋ to share the first photo or video.'}</div>`)}
+function authView(m){const su=mode==='signup';m.innerHTML=`<div class="form"><h2 style="margin:0">${su?'Create account':'Log in'}</h2>
+<input id="u" placeholder="Username" maxlength="24" autocapitalize="none" autocomplete="username"><input id="p" type="password" placeholder="Password" autocomplete="${su?'new-password':'current-password'}">
+${su?'<textarea id="bio" rows="2" placeholder="Bio (optional)" maxlength="150"></textarea>':''}<div class="err" id="err"></div>
+<button class="btn" data-a="${su?'signup':'login'}">${su?'Sign up':'Log in'}</button><button class="lnk mut" data-a="mode">${su?'Have an account? Log in':'New here? Create an account'}</button></div>`}
+function postHTML(p){const show=openC[p.id]?p.comments:p.comments.slice(-2);
+return `<article class="post" data-id="${p.id}"><div class="ph" data-a="prof" data-u="${esc(p.user)}">${av(p.user)}<span>${esc(p.user)}</span><span class="mut sm" style="margin-left:auto">${ago(p.ts)}</span></div>${media(p)}
+<div class="acts"><button data-a="like" class="${p.liked?'liked':''}">${p.liked?'♥':'♡'}</button><button data-a="cf">💬</button><button data-a="pshare" title="Share">✈</button>${p.user===S.me?'<button data-a="del" class="mut" style="margin-left:auto;font-size:16px">Delete</button>':''}</div>
+<div class="pad"><b>${p.likes} like${p.likes==1?'':'s'}</b></div>${p.caption?`<div class="pad"><b>${esc(p.user)}</b> ${esc(p.caption)}</div>`:''}
+${p.comments.length>2&&!openC[p.id]?`<div class="pad"><button class="lnk mut sm" data-a="allc">View all ${p.comments.length} comments</button></div>`:''}
+${show.map(c=>`<div class="cm"><b>${esc(c.user)}</b> ${esc(c.text)}${c.user===S.me?` <button class="lnk mut sm" data-a="delc" data-c="${c.id}">✕</button>`:''}</div>`).join('')}
+<div class="cin"><input placeholder="Add a comment…" maxlength="300" data-a="cin"><button class="btn" data-a="csend">Post</button></div></article>`}
+function newView(m){m.innerHTML=`<div class="form"><h2 style="margin:0">New post</h2><label class="btn sec">Choose photo or video<input type="file" id="mf" accept="image/*,video/*" style="display:none"></label><div id="prev"></div>
+<textarea id="cap" rows="3" placeholder="Write a caption…" maxlength="500"></textarea><div class="err" id="err"></div><button class="btn" data-a="share">Share</button></div>`;
+ pend=null;$('#mf').onchange=e=>{const f=pend=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);$('#prev').innerHTML=f.type.startsWith('video')?`<video src="${u}" controls playsinline></video>`:`<img src="${u}">`}}
+function editView(m){m.innerHTML=`<div class="form"><h2 style="margin:0">Edit profile</h2><label class="btn sec">Change photo<input type="file" id="avf" accept="image/*" style="display:none"></label><textarea id="bio" rows="2" maxlength="150">${esc(P(S.me).bio||'')}</textarea><div class="err" id="err"></div><button class="btn" data-a="save">Save</button></div>`;pend=null;$('#avf').onchange=e=>pend=e.target.files[0]}
+function profView(m){const u=vu,p=P(u),ps=S.posts.filter(x=>x.user===u);
+m.innerHTML=`<div class="prof">${av(u,'big')}<div><div style="font-weight:800;font-size:18px">${esc(u)}${u!==S.me&&theyFollow(u)?'<span class="tag">Follows you</span>':''}</div><div class="stats sm mut"><span><b>${ps.length}</b> posts</span><button class="lnk" data-a="people" data-u="${esc(u)}" data-k="followers"><b>${followers(u).length}</b> followers</button><button class="lnk" data-a="people" data-u="${esc(u)}" data-k="following"><b>${following(u).length}</b> following</button></div><div>${esc(p.bio||'')}</div></div></div>
+${u===S.me?'<div class="pad" style="padding-bottom:12px"><button class="btn sec" data-a="edit">Edit profile</button></div>':'<div class="pad" style="padding-bottom:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn'+(iFollow(u)?' sec':'')+'" data-a="follow" data-u="'+esc(u)+'">'+followLabel(u)+'</button><button class="btn sec" data-a="msg" data-u="'+esc(u)+'">Message</button><button class="btn sec" data-a="call" data-u="'+esc(u)+'">📞 Call</button></div>'}
+<div class="grid">${ps.map(x=>`<div data-a="open" data-id="${x.id}">${x.type==='video'?`<video src="${U+x.file}#t=0.1" preload="metadata" muted playsinline></video><span style="position:absolute;top:4px;right:6px;color:#fff">▶</span>`:`<img src="${U+x.file}" loading="lazy" alt="">`}</div>`).join('')}</div>`}
+const fail=m=>{const e=$('#err');if(e)e.textContent=m;else alert(m)};
+const followers=u=>S.follows.filter(x=>x.to===u).map(x=>x.from),following=u=>S.follows.filter(x=>x.from===u).map(x=>x.to);
+const iFollow=u=>S.follows.some(x=>x.from===S.me&&x.to===u),theyFollow=u=>S.follows.some(x=>x.from===u&&x.to===S.me);
+const followLabel=u=>iFollow(u)?'Following':theyFollow(u)?'Follow back':'Follow';
+const followBtn=n=>`<button class="btn${iFollow(n)?' sec':''}" style="padding:6px 12px;font-size:13px;margin-left:auto" data-a="follow" data-u="${esc(n)}">${followLabel(n)}</button>`;
+function peopleView(m){const u=peopleOf,fo=followers(u),fi=following(u),list=peopleKind==='followers'?fo:fi;
+ m.innerHTML=`<div class="chathead"><button class="lnk" data-a="prof" data-u="${esc(u)}" style="font-size:24px">‹</button><b>${esc(u)}</b></div><div class="tabs"><button data-a="people" data-u="${esc(u)}" data-k="followers" class="${peopleKind==='followers'?'on':''}">${fo.length} followers</button><button data-a="people" data-u="${esc(u)}" data-k="following" class="${peopleKind==='following'?'on':''}">${fi.length} following</button></div>`+
+ (list.length?list.map(n=>`<div class="ph" data-a="prof" data-u="${esc(n)}">${av(n)}<div style="flex:1"><div>${esc(n)}</div><div class="mut sm" style="font-weight:400">${esc(P(n).bio||'')}</div></div>${n===S.me?'':followBtn(n)}</div>`).join(''):`<div class="center mut">${peopleKind==='followers'?'No followers yet.':'Not following anyone yet.'}</div>`)}
+const link=id=>location.href.split('#')[0]+'#post-'+id;
+function postView(m){const p=S.posts.find(x=>x.id===pvId);m.innerHTML=`<div class="chathead"><button class="lnk" data-a="feed" style="font-size:24px">‹</button><b>Post</b></div>`+(p?postHTML(p):'<div class="center mut">This post is no longer available.</div>')}
+function shareCard(id){const p=S.posts.find(x=>x.id===id);if(!p)return'<div class="scard"><div class="sc-b" style="padding:10px">Post unavailable</div></div>';
+ return `<div class="scard" data-a="openpost" data-id="${p.id}">${p.type==='video'?`<video src="${U+p.file}#t=0.1" preload="metadata" muted playsinline></video>`:`<img src="${U+p.file}" alt="">`}<div class="sc-b"><b>${esc(p.user)}</b><div>${esc((p.caption||'').slice(0,60))||(p.type==='video'?'Video':'Photo')}</div></div></div>`}
+function shList(){const l=$('#sl');if(!l)return;const q=($('#shq')?.value||'').trim().toLowerCase(),us=Object.keys(S.users).filter(n=>n!==S.me&&n.includes(q)).sort((a,b)=>(iFollow(b)-iFollow(a))||a.localeCompare(b));
+ l.innerHTML=us.length?us.map(n=>`<div class="ph" style="cursor:default">${av(n)}<div style="flex:1">${esc(n)}</div><button class="btn${sentTo.has(n)?' sec':''}" style="padding:6px 14px;font-size:13px" data-a="shsend" data-u="${esc(n)}" ${sentTo.has(n)?'disabled':''}>${sentTo.has(n)?'Sent ✓':'Send'}</button></div>`).join(''):'<div class="center mut">No one to send to yet.</div>'}
+function sheet(){let o=$('#sheet');if(!shareId){o&&o.remove();return}if(!o){o=document.createElement('div');o.id='sheet';document.body.appendChild(o)}
+ o.innerHTML=`<div class="sh"><div class="shh"><b>Share post</b><button class="lnk" data-a="shx" style="font-size:20px">✕</button></div><input id="shq" placeholder="Search people…" autocomplete="off" autocapitalize="none"><div id="sl"></div><div class="shb"><button class="btn sec" data-a="copy">Copy link</button>${navigator.share?'<button class="btn sec" data-a="nshare">Share…</button>':''}</div></div>`;shList()}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch{}try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch{return false}}
+function openHash(){const m=/^#post-(\w+)$/.exec(location.hash);if(m&&S){pvId=m[1];view='post';render();scrollTo(0,0)}}
+addEventListener('hashchange',openHash);
+document.addEventListener('click',e=>{if(e.target.id==='sheet'){shareId=null;sheet()}});
+const cell=x=>`<div data-a="open" data-id="${x.id}">${x.type==='video'?`<video src="${U+x.file}#t=0.1" preload="metadata" muted playsinline></video><span style="position:absolute;top:4px;right:6px;color:#fff">▶</span>`:`<img src="${U+x.file}" loading="lazy" alt="">`}</div>`;
+function searchView(m){m.innerHTML=`<div class="form" style="padding-bottom:6px"><input id="q" placeholder="Search people or captions…" autocomplete="off" autocapitalize="none" value="${esc(sq)}"></div><div id="res"></div>`;renderResults();$('#q').focus()}
+function renderResults(){const q=($('#q').value||'').trim().toLowerCase();sq=q;
+ const us=Object.entries(S.users).filter(([n,u])=>!q||n.includes(q)||(u.bio||'').toLowerCase().includes(q)).sort((a,b)=>(a[0].startsWith(q)?0:1)-(b[0].startsWith(q)?0:1)||a[0].localeCompare(b[0])).slice(0,30);
+ const ps=q?S.posts.filter(p=>(p.caption||'').toLowerCase().includes(q)):[];
+ $('#res').innerHTML=(us.length?`<div class="mut sm" style="padding:8px 14px">${q?'People':'Suggested people'}</div>`+us.map(([n,u])=>`<div class="ph" data-a="prof" data-u="${esc(n)}">${av(n)}<div style="flex:1"><div>${esc(n)}</div><div class="mut sm" style="font-weight:400">${esc(u.bio||'')}</div></div>${n===S.me?'':followBtn(n)}</div>`).join(''):'<div class="center mut">No people found.</div>')+(ps.length?`<div class="mut sm" style="padding:8px 14px">Posts</div><div class="grid">${ps.map(cell).join('')}</div>`:'')}
+async function inboxView(m){m.innerHTML='<div class="center mut">Loading…</div>';
+ try{const d=await api('GET','/messages');if(view!=='inbox')return;inbox=d.conversations;
+  m.innerHTML=`<div style="padding:12px 14px;font-weight:700;font-size:17px">Messages</div>`+(inbox.length?inbox.map(c=>`<div class="ph" data-a="chat" data-u="${esc(c.user)}">${av(c.user)}<div style="flex:1;min-width:0"><div>${esc(c.user)}</div><div class="mut sm" style="font-weight:${c.unread?700:400};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.last.from===S.me?'You: ':''}${c.last.postId&&!c.last.text?'Shared a post':esc(c.last.text)}</div></div>${c.unread?`<span class="badge" style="position:static">${c.unread}</span>`:''}</div>`).join(''):'<div class="center mut">No messages yet. Use Search to find someone, then tap Message on their profile.</div>');
+  badge()}catch(x){if(view==='inbox')m.innerHTML='<div class="center err">'+esc(x.message)+'</div>'}}
+function chatView(m){const o=chatWith;m.innerHTML=`<div class="chathead"><button class="lnk" data-a="inbox" style="font-size:24px">‹</button><div class="ph" data-a="prof" data-u="${esc(o)}" style="padding:0">${av(o)}<span>${esc(o)}</span></div><button class="lnk" data-a="call" data-u="${esc(o)}" style="margin-left:auto;font-size:22px">📞</button></div><div id="msgs" class="msgs"></div><div class="chatin"><input id="ci" placeholder="Message…" maxlength="1000" autocomplete="off"><button class="btn" data-a="send">Send</button></div>`;
+ lastSig='';loadThread(true);clearInterval(poll);poll=setInterval(()=>loadThread(false),2500)}
+async function loadThread(first){const o=chatWith;try{const d=await api('GET','/messages/'+o);if(view!=='chat'||chatWith!==o)return;
+ const sig=d.messages.length+':'+(d.messages.length?d.messages[d.messages.length-1].id:'');if(sig===lastSig)return;lastSig=sig;
+ if(d.messages.some(x=>x.postId&&!S.posts.some(p=>p.id===x.postId)))try{S=await api('GET','/state')}catch{}
+ const box=$('#msgs');if(!box)return;const near=first||box.scrollHeight-box.scrollTop-box.clientHeight<80;
+ box.innerHTML=d.messages.length?d.messages.map(x=>`<div class="bub ${x.from===S.me?'me':''}">${x.postId?shareCard(x.postId):''}${esc(x.text)}<div class="t">${ago(x.ts)}</div></div>`).join(''):'<div class="center mut">Say hi to '+esc(o)+' 👋</div>';
+ if(near)box.scrollTop=box.scrollHeight;pollInbox()}catch{}}
+async function pollInbox(){if(!S)return;try{inbox=(await api('GET','/messages')).conversations;badge()}catch{}}
+function badge(){const n=inbox.reduce((s,c)=>s+c.unread,0),b=$('#nb');if(b){b.hidden=!n;b.textContent=n>9?'9+':n}}
+setInterval(pollInbox,8000);
+// ---- voice calls (WebRTC; the server only relays setup messages) ----
+let call=null,sigBusy=false;
+const RTC={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+const sig=(to,type,data)=>api('POST','/signal/'+to,{type,data}).catch(()=>{});
+const sd=d=>({type:d.type,sdp:d.sdp});
+function callsView(m){const us=Object.keys(S.users).filter(n=>n!==S.me).sort();
+ m.innerHTML=`<div style="padding:12px 14px;font-weight:700;font-size:17px">Voice calls</div>`+(us.length?us.map(n=>`<div class="ph" style="cursor:default">${av(n)}<div style="flex:1"><div>${esc(n)}</div><div class="mut sm" style="font-weight:400">${esc(S.users[n].bio||'')}</div></div><button class="cb sm2" data-a="call" data-u="${esc(n)}">📞</button></div>`).join(''):'<div class="center mut">No one else has joined yet.</div>')}
+function statusText(){const c=call;if(!c)return'';if(c.state==='connected'){const s=Math.floor((Date.now()-c.t0)/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}return c.state==='connecting'?'Connecting…':c.dir==='in'?'Incoming voice call':'Calling…'}
+function tick(){const e=$('#cst');if(e)e.textContent=statusText()}
+function overlay(){let o=$('#call');if(!call){o&&o.remove();return}if(!o){o=document.createElement('div');o.id='call';document.body.appendChild(o)}
+ const c=call,inc=c.dir==='in'&&c.state==='ringing';
+ o.innerHTML=`<div class="cwho">${av(c.peer,'big')}<h2>${esc(c.peer)}</h2><div id="cst">${statusText()}</div></div><audio id="ra" autoplay playsinline></audio><div class="cbtns">${inc?'<button class="cb dec" data-a="cdec" title="Decline">✕</button><button class="cb acc" data-a="cacc" title="Answer">✆</button>':`<button class="cb ${c.muted?'on':''}" data-a="cmute" title="Mute">${c.muted?'🔇':'🎤'}</button><button class="cb dec" data-a="cend" title="Hang up">✕</button>`}</div>`;
+ if(c.remote)$('#ra').srcObject=c.remote}
+function setupPC(){const c=call,pc=c.pc=new RTCPeerConnection(RTC);c.remote=new MediaStream();
+ c.stream.getTracks().forEach(t=>pc.addTrack(t,c.stream));
+ pc.onicecandidate=e=>e.candidate&&sig(c.peer,'ice',e.candidate.toJSON());
+ pc.ontrack=e=>{c.remote.addTrack(e.track);const a=$('#ra');if(a){a.srcObject=c.remote;a.play&&a.play().catch(()=>{})}};
+ pc.onconnectionstatechange=()=>{if(call!==c)return;const st=pc.connectionState;
+  if(st==='connected'&&c.state!=='connected'){c.state='connected';c.t0=Date.now();clearTimeout(c.to);c.timer=setInterval(tick,1000);overlay()}
+  else if(st==='failed'||st==='closed')endCall(false,'Call failed')}}
+async function mic(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.RTCPeerConnection){alert('Calls need a secure page (https:// or localhost) and a browser with microphone support.');return null}
+ try{return await navigator.mediaDevices.getUserMedia({audio:true})}catch{alert('Microphone permission is needed to make calls.');return null}}
+async function startCall(peer){if(call)return;const st=await mic();if(!st)return;if(call){st.getTracks().forEach(t=>t.stop());return}
+ call={peer,dir:'out',state:'ringing',stream:st};setupPC();const pc=call.pc;
+ await pc.setLocalDescription(await pc.createOffer());sig(peer,'offer',sd(pc.localDescription));
+ call.to=setTimeout(()=>{if(call&&call.state==='ringing')endCall(true,'No answer')},45000);overlay()}
+async function acceptCall(){const c=call;if(!c||c.state!=='ringing')return;const st=await mic();if(!st)return endCall(true,'Declined',true);
+ c.stream=st;c.state='connecting';setupPC();const pc=c.pc;await pc.setRemoteDescription(c.offer);
+ (c.ice||[]).forEach(x=>pc.addIceCandidate(x).catch(()=>{}));await pc.setLocalDescription(await pc.createAnswer());
+ sig(c.peer,'answer',sd(pc.localDescription));overlay()}
+function endCall(notify,msg,decline){const c=call;if(!c)return;call=null;clearTimeout(c.to);clearInterval(c.timer);
+ if(notify)sig(c.peer,decline?'decline':'hangup');try{c.pc&&c.pc.close()}catch{}c.stream&&c.stream.getTracks().forEach(t=>t.stop());
+ const o=$('#call');if(o&&msg){const s=o.querySelector('#cst'),b=o.querySelector('.cbtns');if(s)s.textContent=msg;if(b)b.remove();setTimeout(()=>{if(!call)o.remove()},1500)}else if(o)o.remove()}
+async function onSignal(s){
+ if(s.type==='offer'){if(call){sig(s.from,'busy');return}call={peer:s.from,dir:'in',state:'ringing',offer:s.data,ice:[]};overlay();navigator.vibrate&&navigator.vibrate([300,150,300]);
+  call.to=setTimeout(()=>{if(call&&call.state==='ringing')endCall(false,'Missed call')},50000);return}
+ if(!call||s.from!==call.peer)return;const c=call;
+ if(s.type==='answer'&&c.pc&&!c.pc.remoteDescription){await c.pc.setRemoteDescription(s.data);c.state='connecting';(c.ice||[]).forEach(x=>c.pc.addIceCandidate(x).catch(()=>{}));overlay()}
+ else if(s.type==='ice'){if(c.pc&&c.pc.remoteDescription)c.pc.addIceCandidate(s.data).catch(()=>{});else(c.ice=c.ice||[]).push(s.data)}
+ else if(s.type==='hangup'||s.type==='decline'||s.type==='busy')endCall(false,s.type==='busy'?'User is busy':s.type==='decline'?'Call declined':'Call ended')}
+async function pollSignals(){if(!S||sigBusy)return;sigBusy=true;try{for(const s of(await api('GET','/signal')).signals)await onSignal(s)}catch{}sigBusy=false}
+setInterval(pollSignals,1500);
+
+document.addEventListener('input',e=>{if(e.target.id==='q')renderResults();else if(e.target.id==='shq')shList()});
+const mimeOf=f=>f.type||({jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime'})[(f.name.split('.').pop()||'').toLowerCase()]||'';
+const asBlob=f=>f.slice(0,f.size,mimeOf(f));
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-a]');if(!t||t.tagName==='INPUT')return;const a=t.dataset.a,art=t.closest('.post'),id=art?.dataset.id;
+ try{
+ if(a==='mode'){mode=mode==='login'?'signup':'login';render()}
+ else if(a==='signup'||a==='login'){t.disabled=true;
+  try{const d=await api('POST','/'+a,{username:$('#u').value,password:$('#p').value,bio:$('#bio')?.value});token=d.token;localStorage.setItem('sg_token',token);view='feed';await refresh();openHash()}
+  catch(x){t.disabled=false;throw x}}
+ else if(a==='logout'){endCall(true);try{await api('POST','/logout')}catch{}token=null;S=null;inbox=[];localStorage.removeItem('sg_token');mode='login';render()}
+ else if(a==='pshare'){shareId=id;sentTo=new Set();sheet();api('GET','/state').then(d=>{S=d;shList()}).catch(()=>{})}
+ else if(a==='shx'){shareId=null;sheet()}
+ else if(a==='shsend'){const u=t.dataset.u;t.disabled=true;try{await api('POST','/messages/'+u,{postId:shareId})}catch(x){t.disabled=false;throw x}sentTo.add(u);shList()}
+ else if(a==='copy'){t.textContent=(await copyText(link(shareId)))?'Link copied ✓':'Copy failed'}
+ else if(a==='nshare'){const p=S.posts.find(x=>x.id===shareId);try{await navigator.share({title:'SnapGram',text:p?'Post by '+p.user:'',url:link(shareId)})}catch{}}
+ else if(a==='openpost'){shareId=null;sheet();pvId=t.dataset.id;view='post';render();scrollTo(0,0)}
+ else if(a==='follow'){await api('POST','/follow/'+t.dataset.u);await refresh(1)}
+ else if(a==='people'){peopleOf=t.dataset.u;peopleKind=t.dataset.k;view='people';render();scrollTo(0,0);refresh(1)}
+ else if(a==='fm'){feedMode=t.dataset.k;render()}
+ else if(a==='calls'){view='calls';render();refresh()}
+ else if(a==='call')startCall(t.dataset.u);
+ else if(a==='cacc')acceptCall();
+ else if(a==='cdec')endCall(true,null,true);
+ else if(a==='cend')endCall(true,'Call ended');
+ else if(a==='cmute'){if(call&&call.stream){call.muted=!call.muted;call.stream.getAudioTracks().forEach(x=>x.enabled=!call.muted);overlay()}}
+ else if(a==='search'){view='search';render();refresh()}
+ else if(a==='inbox'){view='inbox';render()}
+ else if(a==='msg'||a==='chat'){chatWith=t.dataset.u;view='chat';render()}
+ else if(a==='send'){const i=$('#ci'),v=i.value.trim();if(!v)return;i.value='';try{await api('POST','/messages/'+chatWith,{text:v})}catch(x){i.value=v;throw x}lastSig='';await loadThread(true)}
+ else if(a==='feed'){view='feed';render();refresh(1)}
+ else if(a==='new'){view='new';render()}
+ else if(a==='edit'){view='edit';render()}
+ else if(a==='me'||a==='prof'){view='profile';vu=a==='me'?S.me:t.dataset.u;render();scrollTo(0,0);refresh(1)}
+ else if(a==='open'){view='feed';render();document.querySelector(`[data-id="${t.dataset.id}"]`)?.scrollIntoView()}
+ else if(a==='like'){await api('POST',`/posts/${id}/like`);await refresh(1)}
+ else if(a==='cf')art.querySelector('input').focus();
+ else if(a==='allc'){openC[id]=1;render()}
+ else if(a==='csend'){const i=art.querySelector('input'),v=i.value.trim();if(!v)return;await api('POST',`/posts/${id}/comments`,{text:v});await refresh(1)}
+ else if(a==='delc'){await api('DELETE','/comments/'+t.dataset.c);await refresh(1)}
+ else if(a==='del'){if(confirm('Delete this post?')){await api('DELETE','/posts/'+id);await refresh(1)}}
+ else if(a==='save'){t.disabled=true;try{await api('PUT','/me',{bio:$('#bio').value});if(pend){if(pend.size>20e6)throw new Error('Photo is over 20 MB');await api('POST','/me/avatar',asBlob(pend))}}catch(x){t.disabled=false;throw x}pend=null;view='profile';vu=S.me;await refresh()}
+ else if(a==='share'){if(!pend)return fail('Choose a photo or video first.');
+  t.disabled=true;t.textContent='Uploading…';
+  try{await api('POST','/posts',asBlob(pend),{'X-Caption':encodeURIComponent($('#cap').value.trim())})}catch(x){t.disabled=false;t.textContent='Share';throw x}
+  pend=null;view='feed';await refresh();scrollTo(0,0)}
+ }catch(x){console.error(x);fail(x.message||'Something went wrong.')}
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.dataset.a==='cin')e.target.closest('.post').querySelector('[data-a=csend]').click();else if(e.target.id==='ci')document.querySelector('[data-a=send]').click();else if(e.target.id==='p')document.querySelector('.form .btn:not(.sec)').click()});
+(()=>{const s=$('#splash');if(!s)return;let d=false;const end=()=>{if(d)return;d=true;s.classList.add('out');setTimeout(()=>s.remove(),700)};
+ const red=matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;setTimeout(end,red?900:3600);s.onclick=end})();
+(async()=>{if(token){try{await refresh();openHash()}catch{}}render()})();
+</script></body></html>
